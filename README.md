@@ -1,13 +1,33 @@
-# Outfit Engine Fixes
+# VYXEN Backend (Production Foundation)
 
-This repository now includes a production-ready outfit generation module with:
+## Included modules
 
-- High-variation OpenAI prompt strategy (`temperature: 0.9` + unique seed).
-- Forced style diversity across 3 outfit outputs (Minimal, Streetwear, Bold/Trendy).
-- Previous-output avoidance support to reduce repetition.
-- Dynamic fallback strategy based on `occasion` and `style`.
-- Multi-link shopping provider schema (Amazon, Myntra, Ajio, Flipkart, Meesho, Tata Cliq, H&M, Zara).
-- UI-ready link button metadata with merchandising badges.
-- Retry actions for `Try Bold Fit`, `Try Budget Fit`, and `Try Premium Fit`.
+- `src/services/aiService.js`
+  - Uses `gpt-4o-mini` with `temperature: 0.9`.
+  - Enforces outfit diversity (Minimal, Streetwear, Bold/Trendy).
+  - Injects `Seed: Date.now()` and avoids previous outfit names.
+  - Parses JSON response and validates shape.
 
-Main implementation: `src/outfitEngine.js`
+- `src/services/cacheService.js`
+  - Firestore-based cache read/write.
+  - Added `getRecentOutfitNames` for anti-repeat memory.
+
+- `src/services/fallbackService.js`
+  - Dynamic fallback by `occasion` and `style`.
+
+- `src/utils/hash.js`
+  - MD5 hash helper for cache keys.
+
+- `src/pages/api/generate.js`
+  - Next.js API route:
+    - checks TTL cache
+    - loads recent outfit names
+    - generates AI outfits
+    - saves cache
+    - returns smart fallback on failure
+
+- `src/components/ItemLinks.jsx`
+  - Horizontal multi-link UI renderer.
+
+- `src/components/RetryStyleButtons.jsx`
+  - UI actions for Bold/Budget/Premium regeneration.
